@@ -12,7 +12,6 @@ Project backend untuk fitur Review Page WeRent, dibangun pakai Express.js + Pris
 | Express.js     | Web framework & routing                       |
 | PostgreSQL     | Relational database                           |
 | Prisma ORM     | Query builder, schema modeling, & migrations  |
-| Zod            | Validasi request body & query parameters      |
 | Cors & Dotenv  | Cross-origin config & environment variables   |
 
 ---
