@@ -7,8 +7,6 @@ CREATE TABLE "products" (
     "name" VARCHAR(150) NOT NULL,
     "description" TEXT,
     "rental_price_per_day" DECIMAL(12,2) NOT NULL,
-    "rating_avg" DECIMAL(2,1) NOT NULL DEFAULT 0,
-    "review_count" INTEGER NOT NULL DEFAULT 0,
     "created_at" TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "products_pkey" PRIMARY KEY ("id")

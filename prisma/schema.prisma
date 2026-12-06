@@ -14,8 +14,6 @@ model Product {
   name              String   @db.VarChar(150)
   description       String?  @db.Text
   rentalPricePerDay Decimal  @map("rental_price_per_day") @db.Decimal(12, 2)
-  ratingAvg         Decimal  @default(0) @map("rating_avg") @db.Decimal(2, 1)
-  reviewCount       Int      @default(0) @map("review_count")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   reviews           Review[]
 
