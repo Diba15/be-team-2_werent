@@ -11,6 +11,6 @@ router.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-router.use('/products/:id/reviews', reviewRoutes);
+router.use('api/products/:id/reviews', reviewRoutes);
 
 export default router;
