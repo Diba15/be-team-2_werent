@@ -162,6 +162,7 @@ describe('GET /api/products/:id (Detail Produk, Rating Aggregate & Top Review)',
     const res = await fetch(`${baseUrl}/api/products/999`);
     assert.equal(res.status, 404);
     const body = await res.json();
-    assert.equal(body.error, 'Produk tidak ditemukan');
+    assert.equal(body.success, false);
+    assert.equal(body.message, 'Produk tidak ditemukan');
   });
 });
