@@ -1,21 +1,5 @@
 import prisma from '../../lib/prisma.js'
 
-const word_limit = 200;
-
-const buildPreview = (comment) => {
-    const text = comment ?? '';
-    //tiap match = 1 kata, jadi paragraf asli tidak hilang
-    const words = [...text.matchAll(/\S+/g)];
-
-    if(words.length <= word_limit) {
-        return { preview: text, isTruncated: false };
-    }
-
-    const lastWord = words[word_limit - 1];
-    const end = lastWord.index + lastWord[0].length;
-    return { preview: `${text.slice(0,end)}...`, isTruncated: true };
-};
-
 export const getReviewsByProductId = async ({productId, cursor, limit}) => {
     const product = await prisma.product.findUnique({
         where: { id: productId },
@@ -43,7 +27,6 @@ export const getReviewsByProductId = async ({productId, cursor, limit}) => {
             id: review.id,
             rating: review.rating,
             comment: review.comment ?? '',
-            ...buildPreview(review.comment),
             createdAt: review.createdAt,
         })),
         pagination: {
