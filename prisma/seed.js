@@ -24,18 +24,12 @@ async function main() {
     { rating: 5, comment: 'Worth every penny, pasti repeat order.' },
   ];
 
-  const reviewCount = sampleReviews.length;
-  const ratingAvg =
-    Math.round((sampleReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount) * 10) / 10;
-
   await prisma.product.create({
     data: {
       id: 1,
       name: 'Black Kaftan with Embellishment',
       description: 'Elegant black kaftan with gold embroidery.',
       rentalPricePerDay: 300000,
-      ratingAvg,
-      reviewCount,
       reviews: {
         create: sampleReviews,
       },

@@ -1,8 +1,11 @@
 import { Router } from 'express';
-import * as reviewController from './review.controller.js';
+import { getProductReviews, createReview } from './review.controller.js';
+
+//mergeParams supaya :id dari parent route bisa dibaca
 
 const router = Router({ mergeParams: true });
 
-router.post('/', reviewController.createReview);
+router.get('/', getProductReviews);
+router.post('/', createReview);
 
 export default router;
