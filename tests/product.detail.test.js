@@ -1,93 +1,60 @@
 import { describe, it, before, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
-import { setDbClient, resetDbClient } from '../src/lib/db.js';
-import { getProductDetail } from '../src/services/product.service.js';
+import { getProductDetail } from '../src/modules/products/product.service.js';
 
 const MOCK_PRODUCTS = [
   {
     id: 1,
     name: 'Black Kaftan with Embellishment',
     description: 'Kaftan hitam elegan untuk acara formal.',
-    rental_price_per_day: '300000.00',
-    image_url: 'https://example.com/kaftan.jpg',
-    rating_avg: '4.24',
-    review_count: 3,
-    created_at: '2026-12-01T00:00:00.000Z',
+    rentalPricePerDay: '300000.00',
+    createdAt: '2026-12-01T00:00:00.000Z',
   },
   {
     id: 2,
     name: 'Silk Dress Cream',
     description: 'Gaun sutra warna krem.',
-    rental_price_per_day: '250000.00',
-    image_url: null,
-    rating_avg: '0.0',
-    review_count: 0,
-    created_at: '2026-12-02T00:00:00.000Z',
+    rentalPricePerDay: '250000.00',
+    createdAt: '2026-12-02T00:00:00.000Z',
   },
   {
     id: 3,
     name: 'Linen Blazer',
     description: 'Blazer linen santai.',
-    rental_price_per_day: '150000.00',
-    image_url: null,
-    rating_avg: '3.5',
-    review_count: 1,
-    created_at: '2026-12-03T00:00:00.000Z',
+    rentalPricePerDay: '150000.00',
+    createdAt: '2026-12-03T00:00:00.000Z',
   },
 ];
 
 const MOCK_REVIEWS = [
   {
     id: 10,
-    product_id: 1,
-    user_id: 101,
+    productId: 1,
     rating: 5,
-    fit_feedback: 'true_to_size',
     comment: 'Bahannya jatuh dan nyaman banget.',
-    created_at: '2026-12-05T10:00:00.000Z',
-    user: { id: 101, name: 'Alya', avatar_url: 'https://example.com/u1.jpg' },
-    review_media: [
-      {
-        id: 1,
-        media_url: 'https://example.com/r10.jpg',
-        thumbnail_url: 'https://example.com/r10-thumb.jpg',
-        media_type: 'image',
-      },
-    ],
+    createdAt: '2026-12-05T10:00:00.000Z',
   },
   {
     id: 11,
-    product_id: 1,
-    user_id: 102,
+    productId: 1,
     rating: 3,
-    fit_feedback: 'runs_small',
     comment: 'Agak pas di pinggang.',
-    created_at: '2026-12-04T10:00:00.000Z',
-    user: { id: 102, name: 'Bela', avatar_url: null },
-    review_media: [],
+    createdAt: '2026-12-04T10:00:00.000Z',
   },
   {
     id: 12,
-    product_id: 1,
-    user_id: 103,
+    productId: 1,
     rating: 5,
-    fit_feedback: 'true_to_size',
     comment: 'Sangat rapi dan wangi saat datang.',
-    created_at: '2026-12-03T10:00:00.000Z',
-    user: { id: 103, name: 'Citra', avatar_url: null },
-    review_media: [],
+    createdAt: '2026-12-03T10:00:00.000Z',
   },
   {
     id: 20,
-    product_id: 3,
-    user_id: 104,
+    productId: 3,
     rating: 3,
-    fit_feedback: 'runs_large',
     comment: 'Cukup oke.',
-    created_at: '2026-12-03T11:00:00.000Z',
-    user: { id: 104, name: 'Dina', avatar_url: null },
-    review_media: [],
+    createdAt: '2026-12-03T11:00:00.000Z',
   },
 ];
 
@@ -99,16 +66,30 @@ function createMockPrismaClient() {
       },
     },
     review: {
+      async aggregate({ where }) {
+        const rows = MOCK_REVIEWS.filter((r) => r.productId === where.productId);
+        if (rows.length === 0) {
+          return {
+            _avg: { rating: null },
+            _count: { rating: 0 },
+          };
+        }
+        const sum = rows.reduce((acc, r) => acc + r.rating, 0);
+        return {
+          _avg: { rating: sum / rows.length },
+          _count: { rating: rows.length },
+        };
+      },
       async findMany({ where }) {
         return MOCK_REVIEWS.filter(
-          (r) => r.product_id === where.product_id && r.rating === where.rating
+          (r) => r.productId === where.productId && r.rating === where.rating
         );
       },
     },
   };
 }
 
-describe('GET /api/products/:id (Detail Produk, Ringkasan Rating & Top Review)', () => {
+describe('GET /api/products/:id (Detail Produk, Rating Aggregate & Top Review)', () => {
   let server;
   let baseUrl;
 
@@ -120,65 +101,63 @@ describe('GET /api/products/:id (Detail Produk, Ringkasan Rating & Top Review)',
   });
 
   afterEach(() => {
-    resetDbClient();
+    delete app.locals.prisma;
   });
 
   after(async () => {
     await new Promise((resolve) => server.close(resolve));
   });
 
-  it('mengembalikan detail produk, rating_summary (1 desimal), dan top_review random rating 5', async () => {
-    setDbClient(createMockPrismaClient());
+  it('mengembalikan format { success, message, data } dengan ratingAvg 1 desimal & topReview random rating 5', async () => {
+    app.locals.prisma = createMockPrismaClient();
 
     const res = await fetch(`${baseUrl}/api/products/1`);
     assert.equal(res.status, 200);
     const body = await res.json();
 
-    assert.equal(body.id, 1);
-    assert.equal(body.name, 'Black Kaftan with Embellishment');
-    assert.equal(body.rental_price_per_day, 300000);
-    assert.deepEqual(body.rating_summary, {
-      rating_avg: 4.2,
-      review_count: 3,
-    });
-    assert.ok(body.top_review !== null);
-    assert.equal(body.top_review.rating, 5);
-    assert.ok([10, 12].includes(body.top_review.id));
+    assert.equal(body.success, true);
+    assert.equal(body.message, 'Product detail retrieved successfully');
+    assert.equal(body.data.id, 1);
+    assert.equal(body.data.name, 'Black Kaftan with Embellishment');
+    assert.equal(body.data.rentalPricePerDay, 300000);
+    // (5 + 3 + 5) / 3 = 4.333... -> dibulatkan 1 desimal jadi 4.3
+    assert.equal(body.data.ratingAvg, 4.3);
+    assert.equal(body.data.reviewCount, 3);
+    assert.ok(body.data.topReview !== null);
+    assert.equal(body.data.topReview.rating, 5);
+    assert.ok([10, 12].includes(body.data.topReview.id));
   });
 
-  it('mengembalikan rating_avg 0, review_count 0, dan top_review null jika belum ada review', async () => {
-    setDbClient(createMockPrismaClient());
+  it('mengembalikan ratingAvg null dan reviewCount 0 jika belum ada review', async () => {
+    app.locals.prisma = createMockPrismaClient();
 
     const res = await fetch(`${baseUrl}/api/products/2`);
     assert.equal(res.status, 200);
     const body = await res.json();
 
-    assert.deepEqual(body.rating_summary, {
-      rating_avg: 0,
-      review_count: 0,
-    });
-    assert.equal(body.top_review, null);
+    assert.equal(body.success, true);
+    assert.equal(body.data.ratingAvg, null);
+    assert.equal(body.data.reviewCount, 0);
+    assert.equal(body.data.topReview, null);
   });
 
-  it('mengembalikan top_review null jika ada review tapi belum ada yang rating 5', async () => {
-    const result = await getProductDetail({ productId: 3 }, createMockPrismaClient());
+  it('mengembalikan topReview null jika ada review tapi belum ada yang rating 5', async () => {
+    const data = await getProductDetail({ productId: 3 }, createMockPrismaClient());
 
-    assert.deepEqual(result.rating_summary, {
-      rating_avg: 3.5,
-      review_count: 1,
-    });
-    assert.equal(result.top_review, null);
+    assert.equal(data.ratingAvg, 3);
+    assert.equal(data.reviewCount, 1);
+    assert.equal(data.topReview, null);
   });
 
   it('menolak parameter id yang tidak valid dengan status 400', async () => {
-    setDbClient(createMockPrismaClient());
+    app.locals.prisma = createMockPrismaClient();
 
     const res = await fetch(`${baseUrl}/api/products/abc`);
     assert.equal(res.status, 400);
   });
 
   it('mengembalikan status 404 jika produk tidak ditemukan', async () => {
-    setDbClient(createMockPrismaClient());
+    app.locals.prisma = createMockPrismaClient();
 
     const res = await fetch(`${baseUrl}/api/products/999`);
     assert.equal(res.status, 404);
