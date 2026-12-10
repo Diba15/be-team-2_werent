@@ -35,3 +35,39 @@ export const getReviewsByProductId = async ({productId, cursor, limit}) => {
         },
     };
 };
+
+export async function createReview(productId, { rating, comment }) {
+  return prisma.$transaction(async (tx) => {
+    const product = await tx.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+
+    if (!product) {
+      const err = new Error('Produk tidak ditemukan!');
+      err.status = 404;
+      throw err;
+    }
+
+    const review = await tx.review.create({
+      data: { productId, rating, comment: comment ?? null },
+    });
+
+    const agg = await tx.review.aggregate({
+      where: { productId },
+      _avg: { rating: true },
+      _count: true,
+    });
+
+    const avg = agg._avg.rating;
+    const ratingAvg = avg === null ? null : Math.round(Number(avg) * 10) / 10;
+
+    return {
+      review,
+      updatedSummary: {
+        reviewCount: agg._count,
+        ratingAvg,
+      },
+    };
+  });
+}

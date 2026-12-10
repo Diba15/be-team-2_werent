@@ -1,4 +1,5 @@
-import * as reviewService from '../../modules/reviews/review.service.js';
+import * as reviewService from './review.service.js';
+import { sendSuccess, sendError } from '../../utils/response.js';
 
 const default_limit = 10;
 const max_limit = 50;
@@ -29,3 +30,41 @@ export const getProductReviews = async (req, res, next) => {
         next(error);
     }
 };
+
+const MAX_COMMENT_LENGTH = 2000;
+
+export async function createReview(req, res, next) {
+  const productId = Number(req.params.id);
+  if (!Number.isInteger(productId) || productId <= 0) {
+    return sendError(res, 'ID produk pada URL tidak valid!', 400);
+  }
+
+  const { rating, comment } = req.body ?? {};
+
+  if (rating === undefined || rating === null || rating === '') {
+    return sendError(res, 'Rating wajib diisi!', 400);
+  }
+
+  if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return sendError(res, 'Rating harus berupa angka bulat antara 1 sampai 5!', 400);
+  }
+
+  if (comment !== undefined && comment !== null) {
+    if (typeof comment !== 'string') {
+      return sendError(res, 'Komentar harus berupa teks!', 400);
+    }
+    if (comment.length > MAX_COMMENT_LENGTH) {
+      return sendError(res, `Komentar maksimal ${MAX_COMMENT_LENGTH} karakter!`, 400);
+    }
+  }
+
+  try {
+    const result = await reviewService.createReview(productId, {
+      rating,
+      comment: typeof comment === 'string' ? comment.trim() : null,
+    });
+    return sendSuccess(res, result, 'Review berhasil ditambahkan!', 201);
+  } catch (err) {
+    next(err);
+  }
+}
