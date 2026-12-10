@@ -71,3 +71,46 @@ export async function getProductDetail({ productId }, db = prisma) {
     createdAt: product.createdAt,
   };
 }
+
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Mengambil maksimal 3 review dengan rating 5 secara acak untuk suatu produk.
+ * Mengembalikan array kosong jika belum ada review rating 5.
+ */
+export async function getTopReviews({ productId, limit = 3 }, db = prisma) {
+  const product = await db.product.findUnique({
+    where: { id: productId },
+    select: { id: true },
+  });
+
+  if (!product) {
+    const error = new Error('Produk tidak ditemukan');
+    error.status = 404;
+    throw error;
+  }
+
+  const fiveStarReviews = await db.review.findMany({
+    where: { productId, rating: 5 },
+    select: {
+      id: true,
+      productId: true,
+      rating: true,
+      comment: true,
+      createdAt: true,
+    },
+  });
+
+  if (fiveStarReviews.length === 0) {
+    return [];
+  }
+
+  return shuffleArray(fiveStarReviews).slice(0, limit);
+}
