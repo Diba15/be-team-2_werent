@@ -9,7 +9,7 @@ function roundOneDecimal(value) {
 }
 
 /**
- * Mengambil detail produk, ringkasan rating dinamis (via prisma.review.aggregate),
+ * Mengambil detail produk, ringkasan rating (dari kolom cache ratingAvg & reviewCount),
  * serta 1 Top Review yang dipilih secara acak dari review dengan rating 5.
  */
 export async function getProductDetail({ productId }, db = prisma) {
@@ -20,6 +20,8 @@ export async function getProductDetail({ productId }, db = prisma) {
       name: true,
       description: true,
       rentalPricePerDay: true,
+      ratingAvg: true,
+      reviewCount: true,
       createdAt: true,
     },
   });
@@ -30,29 +32,20 @@ export async function getProductDetail({ productId }, db = prisma) {
     throw error;
   }
 
-  const [aggregateResult, fiveStarReviews] = await Promise.all([
-    db.review.aggregate({
-      where: { productId },
-      _avg: { rating: true },
-      _count: { rating: true },
-    }),
-    db.review.findMany({
-      where: { productId, rating: 5 },
-      select: {
-        id: true,
-        productId: true,
-        rating: true,
-        comment: true,
-        createdAt: true,
-      },
-    }),
-  ]);
+  const fiveStarReviews = await db.review.findMany({
+    where: { productId, rating: 5 },
+    select: {
+      id: true,
+      productId: true,
+      rating: true,
+      comment: true,
+      createdAt: true,
+    },
+  });
 
-  const reviewCount = aggregateResult._count?.rating ?? 0;
+  const reviewCount = product.reviewCount ?? 0;
   const ratingAvg =
-    reviewCount === 0 || aggregateResult._avg?.rating == null
-      ? null
-      : roundOneDecimal(aggregateResult._avg.rating);
+    reviewCount === 0 ? null : roundOneDecimal(product.ratingAvg);
 
   const randomIndex =
     fiveStarReviews.length > 0

@@ -9,6 +9,8 @@ const MOCK_PRODUCTS = [
     name: 'Black Kaftan with Embellishment',
     description: 'Kaftan hitam elegan untuk acara formal.',
     rentalPricePerDay: '300000.00',
+    ratingAvg: '4.3',
+    reviewCount: 3,
     createdAt: '2026-12-01T00:00:00.000Z',
   },
   {
@@ -16,6 +18,8 @@ const MOCK_PRODUCTS = [
     name: 'Silk Dress Cream',
     description: 'Gaun sutra warna krem.',
     rentalPricePerDay: '250000.00',
+    ratingAvg: '0.0',
+    reviewCount: 0,
     createdAt: '2026-12-02T00:00:00.000Z',
   },
   {
@@ -23,6 +27,8 @@ const MOCK_PRODUCTS = [
     name: 'Linen Blazer',
     description: 'Blazer linen santai.',
     rentalPricePerDay: '150000.00',
+    ratingAvg: '3.0',
+    reviewCount: 1,
     createdAt: '2026-12-03T00:00:00.000Z',
   },
 ];
