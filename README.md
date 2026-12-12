@@ -24,7 +24,7 @@ Project backend untuk fitur Review Page WeRent, dibangun pakai Express.js + Pris
    npm install
    ```
 
-2. Salin `.env.example` menjadi `.env` lalu sesuaikan `DATABASE_URL` dengan kredensial PostgreSQL lokal kamu:
+2. Salin `.env.example` menjadi `.env` lalu sesuaikan `DATABASE_URL` dengan kredensial Neon DB kamu:
 
    ```bash
    cp .env.example .env
