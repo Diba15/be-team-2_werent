@@ -1,6 +1,6 @@
 import * as reviewService from '../../modules/reviews/review.service.js';
 
-const default_limit = 10;
+const default_limit = 5;
 const max_limit = 50;
 const toPositiveInt = (value) => {
     const number = Number(value);
