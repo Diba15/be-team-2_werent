@@ -24,12 +24,19 @@ async function main() {
     { rating: 5, comment: 'Worth every penny, pasti repeat order.' },
   ];
 
+  const reviewCount = sampleReviews.length;
+  const ratingAvg = Number(
+    (sampleReviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+  );
+
   await prisma.product.create({
     data: {
       id: 1,
       name: 'Black Kaftan with Embellishment',
       description: 'Elegant black kaftan with gold embroidery.',
       rentalPricePerDay: 300000,
+      ratingAvg,
+      reviewCount,
       reviews: {
         create: sampleReviews,
       },
@@ -43,6 +50,8 @@ async function main() {
       name: 'Ivory Silk Kebaya',
       description: 'Modern silk kebaya for formal events.',
       rentalPricePerDay: 250000,
+      ratingAvg: 0,
+      reviewCount: 0,
     },
   });
 
