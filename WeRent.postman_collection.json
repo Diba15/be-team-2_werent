@@ -1,0 +1,473 @@
+{
+  "info": {
+    "_postman_id": "werent-api-collection-001",
+    "name": "WeRent API",
+    "description": "Backend for WeRent (review page for product rental). Express 5 + Prisma 7 + PostgreSQL.\n\n## Base URL\n`http://localhost:3000` (set via `baseUrl` variable).\n\n## Auth\nNone. All endpoints are open.\n\n## Response Envelope\nMost endpoints wrap payloads as:\n```json\n{ \"success\": true, \"message\": \"...\", \"data\": {...} }\n```\nErrors:\n```json\n{ \"success\": false, \"message\": \"...\" }\n```\n\n**Known inconsistency:** `GET /api/products/:id/reviews` returns `{ data, pagination }` directly (no envelope) and `{ error: \"...\" }` on 400.\n\n## Quick Start\n1. `npm install`\n2. Set `DATABASE_URL` in `.env`\n3. `npm run prisma:generate && npm run prisma:migrate && npm run prisma:seed`\n4. `npm run dev`\n5. Import this collection, click Run collection.\n\n## Troubleshooting\n- 500: check server terminal; usually DB not migrated or Prisma client out of sync.\n- 404 on known product: `productId` var defaults to `1`; re-seed if DB was reset.\n- Tests failing: run seed first (expects product 1 with 15 reviews).\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "productId", "value": "1", "type": "string" },
+    { "key": "nonexistentProductId", "value": "999", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "description": "Read product data.",
+      "item": [
+        {
+          "name": "Get Product Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            },
+            "description": "Returns a product with cached rating summary and one random 5-star review as top review.\n\n### Path params\n- `id` (integer, required): positive integer.\n\n### 200 response\n```json\n{\n  \"success\": true,\n  \"message\": \"Product detail retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Black Kaftan with Embellishment\",\n    \"description\": \"...\",\n    \"rentalPricePerDay\": 300000,\n    \"ratingAvg\": 4.3,\n    \"reviewCount\": 15,\n    \"topReview\": { \"id\": 3, \"rating\": 5, \"comment\": \"...\", \"createdAt\": \"...\" },\n    \"createdAt\": \"...\"\n  }\n}\n```\n- `ratingAvg` is `null` when `reviewCount === 0`.\n- `topReview` is `null` when no 5-star review exists.\n\n### Errors\n- 400: id not a positive integer\n- 404: product not found\n"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Envelope shape', () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});",
+                  "pm.test('Product fields present', () => {",
+                  "  const d = body.data;",
+                  "  pm.expect(d.id).to.be.a('number');",
+                  "  pm.expect(d.name).to.be.a('string');",
+                  "  pm.expect(d.rentalPricePerDay).to.be.a('number');",
+                  "  pm.expect(d.reviewCount).to.be.a('number');",
+                  "  pm.expect(d).to.have.property('topReview');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Product Detail - Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{nonexistentProductId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{nonexistentProductId}}"]
+            },
+            "description": "Nonexistent product id. Expects 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Produk tidak ditemukan'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Product Detail - Invalid ID (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "abc"]
+            },
+            "description": "Non-integer id. Expects 400."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message mentions integer validation', () => pm.expect(pm.response.json().message).to.include('angka bulat positif'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "description": "List product reviews and submit new ones. All routes under `/api/products/:id/reviews`.",
+      "item": [
+        {
+          "name": "List Reviews (Default)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "First page of reviews sorted newest first. Cursor-based pagination.\n\n### Query params\n- `cursor` (integer, optional): `pagination.nextCursor` from previous page.\n- `limit` (integer, default 5, max 50): page size.\n\n### 200 response (no envelope)\n```json\n{\n  \"data\": [\n    { \"id\": 15, \"rating\": 5, \"comment\": \"...\", \"createdAt\": \"...\" }\n  ],\n  \"pagination\": { \"nextCursor\": 11, \"hasMore\": true }\n}\n```\n\n### Errors\n- 400: `{ \"error\": \"Invalid id, cursor, or limit\" }`\n- 404: `{ \"success\": false, \"message\": \"Product not found\" }`\n"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Shape is { data, pagination }', () => {",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.pagination).to.have.property('hasMore');",
+                  "});",
+                  "if (body.pagination && body.pagination.nextCursor !== null) {",
+                  "  pm.collectionVariables.set('lastCursor', body.pagination.nextCursor);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Reviews (Custom Limit + Cursor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews?limit=3&cursor={{lastCursor}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"],
+              "query": [
+                { "key": "limit", "value": "3" },
+                { "key": "cursor", "value": "{{lastCursor}}" }
+              ]
+            },
+            "description": "Next page using `lastCursor` stashed by the default list. Run after that one."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('At most 3 reviews', () => pm.expect(pm.response.json().data.length).to.be.at.most(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Reviews - Product Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{nonexistentProductId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{nonexistentProductId}}", "reviews"]
+            },
+            "description": "Reviews for nonexistent product. Expects 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Product not found'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Happy Path",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Bahannya adem dan jatuhnya rapi, dapat banyak pujian!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "Creates a review. One transaction: insert, re-aggregate avg/count, return summary.\n\n### Body\n- `rating` (integer, required): 1 to 5 inclusive.\n- `comment` (string, optional): up to 2000 chars.\n\n### 201 response\n```json\n{\n  \"success\": true,\n  \"message\": \"Review berhasil ditambahkan!\",\n  \"data\": {\n    \"review\": { \"id\": 16, \"productId\": 1, \"rating\": 5, \"comment\": \"...\", \"createdAt\": \"...\" },\n    \"updatedSummary\": { \"reviewCount\": 16, \"ratingAvg\": 4.4 }\n  }\n}\n```\n\n**Note on cache drift:** `updatedSummary` is computed at insert time. Product cache columns (`ratingAvg`/`reviewCount`) are read by GET product detail but NOT written here, so values may diverge.\n\n### Errors\n- 400: `Rating wajib diisi!`\n- 400: `Rating harus berupa angka bulat antara 1 sampai 5!`\n- 400: `Komentar harus berupa teks!`\n- 400: `Komentar maksimal 2000 karakter!`\n- 400: `ID produk pada URL tidak valid!`\n- 404: `Produk tidak ditemukan!`\n\nAll errors use `{ success: false, message }`.\n"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Envelope shape', () => {",
+                  "  pm.expect(body.success).to.equal(true);",
+                  "  pm.expect(body.data).to.be.an('object');",
+                  "});",
+                  "pm.test('data.review has expected fields', () => {",
+                  "  const r = body.data.review;",
+                  "  pm.expect(r.id).to.be.a('number');",
+                  "  pm.expect(r.rating).to.equal(5);",
+                  "  pm.expect(r.productId).to.equal(Number(pm.variables.get('productId')));",
+                  "});",
+                  "pm.test('updatedSummary has reviewCount and ratingAvg', () => {",
+                  "  const s = body.data.updatedSummary;",
+                  "  pm.expect(s.reviewCount).to.be.a('number').and.to.be.at.least(1);",
+                  "  pm.expect(s.ratingAvg).to.be.a('number').and.to.be.within(1, 5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Minimal (No Comment)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 4\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "Only required `rating`. `comment` stored as `null`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Comment is null', () => pm.expect(pm.response.json().data.review.comment).to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - No Rating (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"comment\": \"no rating\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "Missing `rating`. Expects 400 `Rating wajib diisi!`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Rating wajib diisi!'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Rating as String (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": \"5\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "`rating` as string. Expects 400 range-validation message."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Rating harus berupa angka bulat antara 1 sampai 5!'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Rating Decimal (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 4.5\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "`rating` as decimal. Expects 400."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message mentions integer', () => pm.expect(pm.response.json().message).to.include('angka bulat antara 1 sampai 5'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Rating Out of Range (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 6\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}", "reviews"]
+            },
+            "description": "`rating: 6`, above 1 to 5 range. Expects 400."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Rating harus berupa angka bulat antara 1 sampai 5!'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Review - Product Not Found (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 5\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{nonexistentProductId}}/reviews",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{nonexistentProductId}}", "reviews"]
+            },
+            "description": "Valid payload, nonexistent product. Expects 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Produk tidak ditemukan!'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Utility",
+      "description": "Service discovery and liveness.",
+      "item": [
+        {
+          "name": "Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Static welcome. Sanity check the server is reachable.\n\n### 200 response\n```json\n{ \"message\": \"Welcome to the Werent API\" }\n```"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Message matches', () => pm.expect(pm.response.json().message).to.eql('Welcome to the Werent API'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Liveness probe. Returns `ok` with server timestamp.\n\n### 200 response\n```json\n{ \"status\": \"ok\", \"timestamp\": \"2026-12-17T08:30:00.000Z\" }\n```"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('status is ok', () => pm.expect(body.status).to.eql('ok'));",
+                  "pm.test('timestamp valid', () => pm.expect(new Date(body.timestamp).toString()).to.not.equal('Invalid Date'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

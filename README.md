@@ -110,3 +110,12 @@ be-team-2_werent/
 - **Format Response Seragam**: Gunakan helper di `src/utils/response.js` dan lempar error ke `errorHandler.js` agar response konsisten.
 - **Prisma Singleton**: Selalu import `prisma` dari satu instance yang sudah dikonfigurasi, jangan buat `new PrismaClient()` berulang-ulang di setiap file.
 - **Environment Variables**: Jangan pernah commit `.env`. Jika menambah variable baru, wajib update `.env.example`.
+
+---
+
+## API Documentation
+
+- Postman docs (web): https://documenter.getpostman.com/view/53144852/2sBYPy3XHB
+- Postman collection: `WeRent.postman_collection.json` (import ke Postman buat run tests lokal)
+
+Import collection, set base URL ke `http://localhost:3000`, Run Collection buat jalanin semua test.
