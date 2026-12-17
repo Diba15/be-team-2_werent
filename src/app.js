@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import routes from './routes/index.js';
+import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
@@ -10,16 +11,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use('/', routes);
 
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not Found' });
-});
-
-app.use((err, req, res, next) => {
-  console.error(err);
-  const status = err.status || 500;
-  res.status(status).json({
-    error: err.message || 'Internal Server Error',
-  });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

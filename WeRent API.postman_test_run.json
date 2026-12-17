@@ -1,0 +1,607 @@
+{
+	"id": "53a3da32-fea5-4b83-b5d7-5efb23718bb8",
+	"name": "WeRent API",
+	"timestamp": "2026-12-16T20:02:58.739Z",
+	"collection_id": "53144852-f20b9723-212f-4988-a623-d1a51df7fa98",
+	"folder_id": 0,
+	"environment_id": "0",
+	"totalPass": 35,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-16T20:02:56.214Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "ade1b31e-283c-4d27-a9e2-9b90128d551b",
+			"name": "Get Product Detail",
+			"url": "http://localhost:3000/api/products/1",
+			"time": 269,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status is 200": true,
+				"Envelope is { success, message, data }": true,
+				"Product fields are present": true
+			},
+			"testPassFailCounts": {
+				"Status is 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Envelope is { success, message, data }": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Product fields are present": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				269
+			],
+			"allTests": [
+				{
+					"Status is 200": true,
+					"Envelope is { success, message, data }": true,
+					"Product fields are present": true
+				}
+			]
+		},
+		{
+			"id": "6dcc8924-9f99-48d9-88e7-bd1e3fe083d8",
+			"name": "Get Product Detail — Not Found (404)",
+			"url": "http://localhost:3000/api/products/999",
+			"time": 10,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status is 404": true,
+				"Message is Produk tidak ditemukan": true
+			},
+			"testPassFailCounts": {
+				"Status is 404": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is Produk tidak ditemukan": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				10
+			],
+			"allTests": [
+				{
+					"Status is 404": true,
+					"Message is Produk tidak ditemukan": true
+				}
+			]
+		},
+		{
+			"id": "bb4a74dc-1b37-4ff9-83c0-628be2eab0cb",
+			"name": "Get Product Detail — Invalid ID (400)",
+			"url": "http://localhost:3000/api/products/abc",
+			"time": 5,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status is 400": true,
+				"Message mentions integer validation": true
+			},
+			"testPassFailCounts": {
+				"Status is 400": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message mentions integer validation": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"Status is 400": true,
+					"Message mentions integer validation": true
+				}
+			]
+		},
+		{
+			"id": "fb35fc4d-1c32-4387-aa86-0c75024cb2b7",
+			"name": "List Reviews (Default)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 15,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status is 200": true,
+				"Shape is { data, pagination }": true,
+				"Each review has id, rating, comment, createdAt": true
+			},
+			"testPassFailCounts": {
+				"Status is 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Shape is { data, pagination }": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Each review has id, rating, comment, createdAt": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				15
+			],
+			"allTests": [
+				{
+					"Status is 200": true,
+					"Shape is { data, pagination }": true,
+					"Each review has id, rating, comment, createdAt": true
+				}
+			]
+		},
+		{
+			"id": "bb018248-fb5b-4f38-bfb9-853c6f074314",
+			"name": "List Reviews (Custom Limit + Cursor)",
+			"url": "http://localhost:3000/api/products/1/reviews?limit=3&cursor=11",
+			"time": 16,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status is 200": true,
+				"At most 3 reviews returned": true
+			},
+			"testPassFailCounts": {
+				"Status is 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"At most 3 reviews returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				16
+			],
+			"allTests": [
+				{
+					"Status is 200": true,
+					"At most 3 reviews returned": true
+				}
+			]
+		},
+		{
+			"id": "e2f44b74-8654-4568-9e47-4079d944a05c",
+			"name": "List Reviews — Product Not Found (404)",
+			"url": "http://localhost:3000/api/products/999/reviews",
+			"time": 8,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status is 404": true,
+				"Message is Product not found": true
+			},
+			"testPassFailCounts": {
+				"Status is 404": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is Product not found": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				8
+			],
+			"allTests": [
+				{
+					"Status is 404": true,
+					"Message is Product not found": true
+				}
+			]
+		},
+		{
+			"id": "5e724e47-69a3-4537-ab72-c143ab21972d",
+			"name": "Create Review — Happy Path",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 72,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status is 201": true,
+				"Envelope is { success, message, data }": true,
+				"data.review has expected fields": true,
+				"data.updatedSummary has reviewCount and ratingAvg": true
+			},
+			"testPassFailCounts": {
+				"Status is 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Envelope is { success, message, data }": {
+					"pass": 1,
+					"fail": 0
+				},
+				"data.review has expected fields": {
+					"pass": 1,
+					"fail": 0
+				},
+				"data.updatedSummary has reviewCount and ratingAvg": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				72
+			],
+			"allTests": [
+				{
+					"Status is 201": true,
+					"Envelope is { success, message, data }": true,
+					"data.review has expected fields": true,
+					"data.updatedSummary has reviewCount and ratingAvg": true
+				}
+			]
+		},
+		{
+			"id": "8ef2dff7-6ec1-4a64-90fd-7257267be23c",
+			"name": "Create Review — Minimal (No Comment)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 9,
+			"responseCode": {
+				"code": 201,
+				"name": "Created"
+			},
+			"tests": {
+				"Status is 201": true,
+				"Comment is null when omitted": true
+			},
+			"testPassFailCounts": {
+				"Status is 201": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Comment is null when omitted": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				9
+			],
+			"allTests": [
+				{
+					"Status is 201": true,
+					"Comment is null when omitted": true
+				}
+			]
+		},
+		{
+			"id": "af2e8faf-7ddf-4f18-a895-06065748dbd0",
+			"name": "Create Review — Validation: No Rating (400)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 4,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status is 400": true,
+				"Message is Rating wajib diisi!": true
+			},
+			"testPassFailCounts": {
+				"Status is 400": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is Rating wajib diisi!": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"Status is 400": true,
+					"Message is Rating wajib diisi!": true
+				}
+			]
+		},
+		{
+			"id": "099c51c6-bcfa-4179-827f-9bf47340f333",
+			"name": "Create Review — Validation: Rating as String (400)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 3,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status is 400": true,
+				"Message is range-validation error": true
+			},
+			"testPassFailCounts": {
+				"Status is 400": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is range-validation error": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"Status is 400": true,
+					"Message is range-validation error": true
+				}
+			]
+		},
+		{
+			"id": "39f77d3a-91b2-4100-9ae0-05972d3191ff",
+			"name": "Create Review — Validation: Rating Decimal (400)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 3,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status is 400": true,
+				"Message mentions integer 1-5": true
+			},
+			"testPassFailCounts": {
+				"Status is 400": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message mentions integer 1-5": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"Status is 400": true,
+					"Message mentions integer 1-5": true
+				}
+			]
+		},
+		{
+			"id": "bb0638d6-94e7-4fc8-a5e4-3cbc463f5308",
+			"name": "Create Review — Validation: Rating Out of Range (400)",
+			"url": "http://localhost:3000/api/products/1/reviews",
+			"time": 2,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"Status is 400": true,
+				"Range-validation message": true
+			},
+			"testPassFailCounts": {
+				"Status is 400": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Range-validation message": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"Status is 400": true,
+					"Range-validation message": true
+				}
+			]
+		},
+		{
+			"id": "268b2ff7-fb5c-4e49-882d-12d6a8680999",
+			"name": "Create Review — Product Not Found (404)",
+			"url": "http://localhost:3000/api/products/999/reviews",
+			"time": 5,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"Status is 404": true,
+				"Message is Produk tidak ditemukan!": true
+			},
+			"testPassFailCounts": {
+				"Status is 404": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is Produk tidak ditemukan!": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"Status is 404": true,
+					"Message is Produk tidak ditemukan!": true
+				}
+			]
+		},
+		{
+			"id": "6f74a197-4f99-4dfd-9cdd-b3c4a3dd9766",
+			"name": "Welcome",
+			"url": "http://localhost:3000/",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status is 200": true,
+				"Message is Welcome to the Werent API": true
+			},
+			"testPassFailCounts": {
+				"Status is 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Message is Welcome to the Werent API": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"Status is 200": true,
+					"Message is Welcome to the Werent API": true
+				}
+			]
+		},
+		{
+			"id": "a070a882-e166-436d-ae39-c6fa3b244daa",
+			"name": "Health Check",
+			"url": "http://localhost:3000/health",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"Status is 200": true,
+				"status is ok": true,
+				"timestamp is ISO string": true
+			},
+			"testPassFailCounts": {
+				"Status is 200": {
+					"pass": 1,
+					"fail": 0
+				},
+				"status is ok": {
+					"pass": 1,
+					"fail": 0
+				},
+				"timestamp is ISO string": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"Status is 200": true,
+					"status is ok": true,
+					"timestamp is ISO string": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 425,
+	"collection": {
+		"requests": [
+			{
+				"id": "ade1b31e-283c-4d27-a9e2-9b90128d551b",
+				"method": "GET"
+			},
+			{
+				"id": "6dcc8924-9f99-48d9-88e7-bd1e3fe083d8",
+				"method": "GET"
+			},
+			{
+				"id": "bb4a74dc-1b37-4ff9-83c0-628be2eab0cb",
+				"method": "GET"
+			},
+			{
+				"id": "fb35fc4d-1c32-4387-aa86-0c75024cb2b7",
+				"method": "GET"
+			},
+			{
+				"id": "bb018248-fb5b-4f38-bfb9-853c6f074314",
+				"method": "GET"
+			},
+			{
+				"id": "e2f44b74-8654-4568-9e47-4079d944a05c",
+				"method": "GET"
+			},
+			{
+				"id": "5e724e47-69a3-4537-ab72-c143ab21972d",
+				"method": "POST"
+			},
+			{
+				"id": "8ef2dff7-6ec1-4a64-90fd-7257267be23c",
+				"method": "POST"
+			},
+			{
+				"id": "af2e8faf-7ddf-4f18-a895-06065748dbd0",
+				"method": "POST"
+			},
+			{
+				"id": "099c51c6-bcfa-4179-827f-9bf47340f333",
+				"method": "POST"
+			},
+			{
+				"id": "39f77d3a-91b2-4100-9ae0-05972d3191ff",
+				"method": "POST"
+			},
+			{
+				"id": "bb0638d6-94e7-4fc8-a5e4-3cbc463f5308",
+				"method": "POST"
+			},
+			{
+				"id": "268b2ff7-fb5c-4e49-882d-12d6a8680999",
+				"method": "POST"
+			},
+			{
+				"id": "6f74a197-4f99-4dfd-9cdd-b3c4a3dd9766",
+				"method": "GET"
+			},
+			{
+				"id": "a070a882-e166-436d-ae39-c6fa3b244daa",
+				"method": "GET"
+			}
+		]
+	}
+}
