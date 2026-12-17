@@ -62,6 +62,14 @@ export async function createReview(productId, { rating, comment }) {
     const avg = agg._avg.rating;
     const ratingAvg = avg === null ? null : Math.round(Number(avg) * 10) / 10;
 
+    await tx.product.update({
+      where: { id: productId },
+      data: {
+        ratingAvg: ratingAvg ?? 0,
+        reviewCount: agg._count,
+      },
+    })
+
     return {
       review,
       updatedSummary: {
